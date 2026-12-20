@@ -12,21 +12,21 @@ from fastmcp.server.auth import AuthProvider
 from fastmcp.server.lifespan import lifespan
 from fastmcp.skills.provider import SkillsDirectoryProvider
 
-from triage_agent.auth import build_auth_provider
-from triage_agent.core.threats.tools import (
+from sentinelone_mcp.auth import build_auth_provider
+from sentinelone_mcp.core.threats.tools import (
     ClientFactory,
     close_default_client,
     default_client,
     register_threat_tools,
 )
-from triage_agent.metadata import ICONS, INSTRUCTIONS, SERVER_DESCRIPTION, SERVER_NAME
-from triage_agent.middleware import ToolCallLoggingMiddleware
+from sentinelone_mcp.metadata import ICONS, INSTRUCTIONS, SERVER_DESCRIPTION, SERVER_NAME
+from sentinelone_mcp.middleware import ToolCallLoggingMiddleware
 
 SKILLS_DIR = Path(__file__).parent / "skills"
 LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s %(message)s"
 DEFAULT_SHUTDOWN_TIMEOUT = 10
 
-logger = logging.getLogger("triage_agent.server")
+logger = logging.getLogger("sentinelone_mcp.server")
 
 
 def configure_logging() -> None:
@@ -37,7 +37,7 @@ def configure_logging() -> None:
     level = os.environ.get("LOG_LEVEL", "INFO").upper()
     if level not in logging.getLevelNamesMapping():
         level = "INFO"
-    package_logger = logging.getLogger("triage_agent")
+    package_logger = logging.getLogger("sentinelone_mcp")
     package_logger.setLevel(level)
     if not package_logger.handlers:
         handler = logging.StreamHandler(sys.stderr)

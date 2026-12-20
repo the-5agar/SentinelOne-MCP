@@ -4,8 +4,8 @@ import pytest
 from fastmcp.server.auth.providers.azure import AzureProvider
 
 from conftest import FakeAsyncS1Client
-from triage_agent.auth import AuthConfigError, build_auth_provider, is_production
-from triage_agent.server import create_server
+from sentinelone_mcp.auth import AuthConfigError, build_auth_provider, is_production
+from sentinelone_mcp.server import create_server
 
 PROD_ENV = {
     "APP_ENV": "production",

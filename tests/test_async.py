@@ -6,10 +6,10 @@ import httpx
 import pytest
 
 from conftest import FakeAsyncS1Client
-from triage_agent.api.errors import AuthError, NotFound, S1Error
-from triage_agent.api.transport import AsyncS1Client
-from triage_agent.core.threats.events import EventFetch, fetch_events_async
-from triage_agent.core.threats.filters import FilterError
+from sentinelone_mcp.api.errors import AuthError, NotFound, S1Error
+from sentinelone_mcp.api.transport import AsyncS1Client
+from sentinelone_mcp.core.threats.events import EventFetch, fetch_events_async
+from sentinelone_mcp.core.threats.filters import FilterError
 
 EVENTS_PATH = "/threats/5/explore/events"
 
@@ -32,7 +32,7 @@ def sleeps(monkeypatch) -> list[float]:
     async def fake_sleep(delay: float) -> None:
         delays.append(delay)
 
-    monkeypatch.setattr("triage_agent.api.transport.asyncio.sleep", fake_sleep)
+    monkeypatch.setattr("sentinelone_mcp.api.transport.asyncio.sleep", fake_sleep)
     return delays
 
 

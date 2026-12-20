@@ -14,8 +14,8 @@ import sys
 
 from dotenv import load_dotenv
 
-from triage_agent.api.errors import S1Error
-from triage_agent.api.transport import AsyncS1Client
+from sentinelone_mcp.api.errors import S1Error
+from sentinelone_mcp.api.transport import AsyncS1Client
 
 
 async def fetch(args: argparse.Namespace, params: dict[str, str]) -> dict | list:

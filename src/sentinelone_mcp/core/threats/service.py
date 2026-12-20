@@ -14,16 +14,16 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from triage_agent.api.errors import S1Error
-from triage_agent.core.threats.cleaning import remove_empty
-from triage_agent.core.threats.events import (
+from sentinelone_mcp.api.errors import S1Error
+from sentinelone_mcp.core.threats.cleaning import remove_empty
+from sentinelone_mcp.core.threats.events import (
     EventFetch,
     render_report,
     summarize_events,
 )
-from triage_agent.core.threats.filters import build_filters, build_paging, validate_id
-from triage_agent.core.threats.normalize import norm_time
-from triage_agent.core.threats.slim import slim_all
+from sentinelone_mcp.core.threats.filters import build_filters, build_paging, validate_id
+from sentinelone_mcp.core.threats.normalize import norm_time
+from sentinelone_mcp.core.threats.slim import slim_all
 
 JsonDict = dict[str, Any]
 Cleaner = Callable[[list[JsonDict]], list[JsonDict]]

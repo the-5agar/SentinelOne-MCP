@@ -2,7 +2,7 @@
 
 import pytest
 
-from triage_agent.api.errors import (
+from sentinelone_mcp.api.errors import (
     AuthError,
     NotFound,
     RateLimited,

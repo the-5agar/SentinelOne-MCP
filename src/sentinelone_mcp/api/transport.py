@@ -8,7 +8,7 @@ from typing import Any, Self
 
 import httpx
 
-from triage_agent.api.errors import S1Error, from_response
+from sentinelone_mcp.api.errors import S1Error, from_response
 
 RETRY_STATUS = frozenset({429, 502, 503, 504})
 RETRY_ERRORS = (httpx.ConnectError, httpx.TimeoutException)

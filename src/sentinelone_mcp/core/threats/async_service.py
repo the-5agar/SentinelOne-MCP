@@ -3,10 +3,10 @@
 from collections.abc import Mapping
 from typing import Any
 
-from triage_agent.api.transport import AsyncS1Client
-from triage_agent.core.threats import service
-from triage_agent.core.threats.events import MAX_EVENTS, fetch_events_async
-from triage_agent.core.threats.service import JsonDict, Query
+from sentinelone_mcp.api.transport import AsyncS1Client
+from sentinelone_mcp.core.threats import service
+from sentinelone_mcp.core.threats.events import MAX_EVENTS, fetch_events_async
+from sentinelone_mcp.core.threats.service import JsonDict, Query
 
 
 async def _run(client: AsyncS1Client, query: Query) -> JsonDict:

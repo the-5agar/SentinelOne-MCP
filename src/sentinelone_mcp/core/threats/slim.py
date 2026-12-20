@@ -10,8 +10,8 @@ Pipeline per record:
 from collections.abc import Iterable
 from typing import Any
 
-from triage_agent.core.threats.cleaning import remove_empty
-from triage_agent.core.threats.normalize import norm_ips, norm_time, summarize_mitigation, trim
+from sentinelone_mcp.core.threats.cleaning import remove_empty
+from sentinelone_mcp.core.threats.normalize import norm_ips, norm_time, summarize_mitigation, trim
 
 JsonDict = dict[str, Any]
 

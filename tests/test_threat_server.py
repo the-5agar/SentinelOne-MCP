@@ -9,8 +9,8 @@ from fastmcp import Client
 from fastmcp.skills import SkillsClientExtension
 
 from conftest import FakeAsyncS1Client
-from triage_agent.api.errors import S1Error
-from triage_agent.server import SKILLS_DIR, create_server
+from sentinelone_mcp.api.errors import S1Error
+from sentinelone_mcp.server import SKILLS_DIR, create_server
 
 EXPECTED_TOOLS = {
     "list_threats",

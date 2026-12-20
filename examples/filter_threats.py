@@ -9,7 +9,7 @@ import json
 
 from fastmcp import Client
 
-from triage_agent.server import mcp
+from sentinelone_mcp.server import mcp
 
 FILTERS = {
     "confidenceLevels": "malicious",

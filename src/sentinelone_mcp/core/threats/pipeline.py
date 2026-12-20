@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from triage_agent.core.threats.slim import slim_all
+from sentinelone_mcp.core.threats.slim import slim_all
 
 
 @dataclass(frozen=True)

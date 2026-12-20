@@ -8,13 +8,13 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from triage_agent.core.threats.events.common import (
+from sentinelone_mcp.core.threats.events.common import (
     INDICATOR_EVENT,
     PROCESS_CREATION,
     Event,
     process_name,
 )
-from triage_agent.core.threats.normalize import trim
+from sentinelone_mcp.core.threats.normalize import trim
 
 MAX_ROOTS = 10
 MAX_DEPTH = 8

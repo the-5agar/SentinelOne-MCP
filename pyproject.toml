@@ -1,5 +1,5 @@
 [project]
-name = "triage-agent"
+name = "sentinelone-mcp"
 version = "0.1.0"
 description = "Read-only SentinelOne threat triage tools and skills served over MCP"
 readme = "README.md"
@@ -15,8 +15,8 @@ dependencies = [
 ]
 
 [project.scripts]
-clean-threats = "triage_agent.core.threats.__main__:main"
-triage-mcp = "triage_agent.server:main"
+clean-threats = "sentinelone_mcp.core.threats.__main__:main"
+sentinelone-mcp = "sentinelone_mcp.server:main"
 
 [build-system]
 requires = ["uv_build>=0.13.15,<0.14.0"]
@@ -46,7 +46,7 @@ extend-immutable-calls = ["fastmcp.dependencies.CurrentContext"]
 [tool.mypy]
 python_version = "3.14"
 strict = true
-files = ["src/triage_agent/api", "src/triage_agent/core", "src/triage_agent/server.py", "src/triage_agent/middleware.py", "src/triage_agent/metadata.py"]
+files = ["src/sentinelone_mcp/api", "src/sentinelone_mcp/core", "src/sentinelone_mcp/server.py", "src/sentinelone_mcp/middleware.py", "src/sentinelone_mcp/metadata.py"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

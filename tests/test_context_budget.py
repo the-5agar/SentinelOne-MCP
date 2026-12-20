@@ -11,9 +11,9 @@ import pytest
 from fastmcp import Client
 
 from conftest import FakeAsyncS1Client
-from triage_agent.core.threats.tools import MAX_PAGE_SIZE
-from triage_agent.metadata import INSTRUCTIONS
-from triage_agent.server import SKILLS_DIR, create_server
+from sentinelone_mcp.core.threats.tools import MAX_PAGE_SIZE
+from sentinelone_mcp.metadata import INSTRUCTIONS
+from sentinelone_mcp.server import SKILLS_DIR, create_server
 
 INSTRUCTIONS_BUDGET = 1_300  # sent on every connection
 TOOLS_BUDGET = 6_000  # all tool names, descriptions and schemas, sent on every connection

@@ -1,11 +1,11 @@
-"""CLI: ``python -m triage_agent.threats threat.json [-o OUT_DIR]``."""
+"""CLI: ``python -m sentinelone_mcp.threats threat.json [-o OUT_DIR]``."""
 
 import argparse
 import json
 import sys
 from pathlib import Path
 
-from triage_agent.core.threats.pipeline import clean_file
+from sentinelone_mcp.core.threats.pipeline import clean_file
 
 
 def main(argv: list[str] | None = None) -> int:

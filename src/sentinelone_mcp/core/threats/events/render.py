@@ -2,8 +2,8 @@
 
 from typing import Any
 
-from triage_agent.core.threats.events.common import EventSummary
-from triage_agent.core.threats.events.fetch import EventFetch
+from sentinelone_mcp.core.threats.events.common import EventSummary
+from sentinelone_mcp.core.threats.events.fetch import EventFetch
 
 TREE_LINE_LIMIT = 25
 

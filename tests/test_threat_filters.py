@@ -2,7 +2,7 @@
 
 import pytest
 
-from triage_agent.core.threats.filters import (
+from sentinelone_mcp.core.threats.filters import (
     ALL_FILTERS,
     FilterError,
     build_filters,

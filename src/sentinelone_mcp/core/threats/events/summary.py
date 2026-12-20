@@ -2,14 +2,14 @@
 
 from collections import Counter, defaultdict
 
-from triage_agent.core.threats.events.common import (
+from sentinelone_mcp.core.threats.events.common import (
     FILE_DELETION,
     Event,
     EventSummary,
     process_name,
 )
-from triage_agent.core.threats.events.tree import build_process_tree
-from triage_agent.core.threats.normalize import norm_time, trim
+from sentinelone_mcp.core.threats.events.tree import build_process_tree
+from sentinelone_mcp.core.threats.normalize import norm_time, trim
 
 EXEC_EXT = (".exe", ".dll", ".ps1", ".bat", ".cmd", ".vbs", ".js", ".scr", ".msi", ".hta")
 RISKY_DIRS = (

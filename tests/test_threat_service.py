@@ -6,9 +6,9 @@ import json
 import pytest
 
 from conftest import FakeAsyncS1Client
-from triage_agent.api.errors import S1Error
-from triage_agent.core.threats import async_service
-from triage_agent.core.threats.filters import FilterError
+from sentinelone_mcp.api.errors import S1Error
+from sentinelone_mcp.core.threats import async_service
+from sentinelone_mcp.core.threats.filters import FilterError
 
 
 def call(name, *args, **kwargs):

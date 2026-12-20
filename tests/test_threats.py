@@ -5,11 +5,11 @@ from pathlib import Path
 
 import pytest
 
-from triage_agent.core.threats import clean_file, slim_all, slim_threat
-from triage_agent.core.threats.__main__ import main
-from triage_agent.core.threats.cleaning import is_empty, remove_empty
-from triage_agent.core.threats.normalize import norm_ips, norm_time, summarize_mitigation, trim
-from triage_agent.core.threats.pipeline import load_records
+from sentinelone_mcp.core.threats import clean_file, slim_all, slim_threat
+from sentinelone_mcp.core.threats.__main__ import main
+from sentinelone_mcp.core.threats.cleaning import is_empty, remove_empty
+from sentinelone_mcp.core.threats.normalize import norm_ips, norm_time, summarize_mitigation, trim
+from sentinelone_mcp.core.threats.pipeline import load_records
 
 
 @pytest.fixture

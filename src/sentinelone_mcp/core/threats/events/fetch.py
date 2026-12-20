@@ -3,9 +3,9 @@
 from dataclasses import dataclass
 from typing import Any
 
-from triage_agent.api.transport import AsyncS1Client
-from triage_agent.core.threats.events.common import Event
-from triage_agent.core.threats.filters import FilterError, validate_id
+from sentinelone_mcp.api.transport import AsyncS1Client
+from sentinelone_mcp.core.threats.events.common import Event
+from sentinelone_mcp.core.threats.filters import FilterError, validate_id
 
 PAGE_SIZE = 1000  # API maximum per call
 MAX_EVENTS = 20_000  # safety cap so one huge threat cannot run away

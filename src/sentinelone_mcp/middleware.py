@@ -13,7 +13,7 @@ from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
 from fastmcp.tools import ToolResult
 from mcp import types as mt
 
-logger = logging.getLogger("triage_agent.mcp")
+logger = logging.getLogger("sentinelone_mcp.mcp")
 
 _MAX_FIELD = 100
 

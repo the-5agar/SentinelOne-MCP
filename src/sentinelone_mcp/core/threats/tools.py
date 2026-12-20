@@ -11,11 +11,11 @@ from fastmcp.exceptions import ToolError
 from fastmcp.server.context import Context
 from pydantic import Field
 
-from triage_agent.api.errors import S1Error
-from triage_agent.api.transport import AsyncS1Client
-from triage_agent.core.threats import async_service
-from triage_agent.core.threats.events import MAX_EVENTS
-from triage_agent.core.threats.filters import FilterError
+from sentinelone_mcp.api.errors import S1Error
+from sentinelone_mcp.api.transport import AsyncS1Client
+from sentinelone_mcp.core.threats import async_service
+from sentinelone_mcp.core.threats.events import MAX_EVENTS
+from sentinelone_mcp.core.threats.filters import FilterError
 
 ClientFactory = Callable[[], AsyncS1Client]
 

@@ -9,11 +9,11 @@ from fastmcp import Client, FastMCP
 from fastmcp.exceptions import ToolError
 
 from conftest import FakeAsyncS1Client
-from triage_agent.api.errors import ValidationFailed
-from triage_agent.middleware import ToolCallLoggingMiddleware
-from triage_agent.server import configure_logging, create_server
+from sentinelone_mcp.api.errors import ValidationFailed
+from sentinelone_mcp.middleware import ToolCallLoggingMiddleware
+from sentinelone_mcp.server import configure_logging, create_server
 
-LOGGER = "triage_agent.mcp"
+LOGGER = "sentinelone_mcp.mcp"
 
 
 def _call(mcp: FastMCP, name: str, args: dict) -> None:
@@ -113,7 +113,7 @@ def test_real_server_logs_threat_tool_calls(caplog):
 class TestConfigureLogging:
     @pytest.fixture(autouse=True)
     def _restore(self):
-        package = logging.getLogger("triage_agent")
+        package = logging.getLogger("sentinelone_mcp")
         before = (package.level, list(package.handlers), package.propagate)
         package.handlers.clear()
         yield
@@ -124,7 +124,7 @@ class TestConfigureLogging:
     def test_level_from_environment_and_stderr_handler(self, monkeypatch):
         monkeypatch.setenv("LOG_LEVEL", "debug")
         configure_logging()
-        package = logging.getLogger("triage_agent")
+        package = logging.getLogger("sentinelone_mcp")
         assert package.level == logging.DEBUG
         assert len(package.handlers) == 1
         assert package.handlers[0].stream is sys.stderr  # never stdout
@@ -133,7 +133,7 @@ class TestConfigureLogging:
         monkeypatch.setenv("LOG_LEVEL", "loud")
         configure_logging()
         configure_logging()
-        package = logging.getLogger("triage_agent")
+        package = logging.getLogger("sentinelone_mcp")
         assert package.level == logging.INFO
         assert len(package.handlers) == 1
 

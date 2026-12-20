@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 from conftest import FakeAsyncS1Client, make_event
-from triage_agent.core.threats import async_service
-from triage_agent.core.threats.events import (
+from sentinelone_mcp.core.threats import async_service
+from sentinelone_mcp.core.threats.events import (
     EventFetch,
     build_process_tree,
     render_report,

@@ -8,9 +8,9 @@ import pytest
 from fastmcp import Client
 
 from conftest import FakeAsyncS1Client, make_event
-from triage_agent.core.threats.tools import close_default_client, default_client
-from triage_agent.metadata import INSTRUCTIONS, LOGO_PATH
-from triage_agent.server import DEFAULT_SHUTDOWN_TIMEOUT, create_server, shutdown_timeout
+from sentinelone_mcp.core.threats.tools import close_default_client, default_client
+from sentinelone_mcp.metadata import INSTRUCTIONS, LOGO_PATH
+from sentinelone_mcp.server import DEFAULT_SHUTDOWN_TIMEOUT, create_server, shutdown_timeout
 
 
 def _run(client_factory, action, **client_kwargs):
@@ -119,7 +119,7 @@ class TestGracefulShutdown:
         assert default_client.cache_info().currsize == 0
 
     def test_server_exit_closes_the_shared_client(self, credentials, caplog):
-        caplog.set_level(logging.INFO, "triage_agent.server")
+        caplog.set_level(logging.INFO, "sentinelone_mcp.server")
         holder = {}
 
         async def action(client):
@@ -128,7 +128,7 @@ class TestGracefulShutdown:
         _run(default_client, action)
         assert holder["client"]._http.is_closed
         assert default_client.cache_info().currsize == 0
-        texts = [r.getMessage() for r in caplog.records if r.name == "triage_agent.server"]
+        texts = [r.getMessage() for r in caplog.records if r.name == "sentinelone_mcp.server"]
         assert "Server starting" in texts[0]
         assert "Server stopped" in texts[-1]
 
@@ -141,6 +141,6 @@ class TestGracefulShutdown:
     @pytest.mark.parametrize("bad", ["soon", "-5", ""])
     def test_invalid_shutdown_timeout_falls_back_with_a_warning(self, monkeypatch, caplog, bad):
         monkeypatch.setenv("SHUTDOWN_TIMEOUT_SECONDS", bad)
-        with caplog.at_level(logging.WARNING, "triage_agent.server"):
+        with caplog.at_level(logging.WARNING, "sentinelone_mcp.server"):
             assert shutdown_timeout() == DEFAULT_SHUTDOWN_TIMEOUT
         assert "Invalid SHUTDOWN_TIMEOUT_SECONDS" in caplog.text
