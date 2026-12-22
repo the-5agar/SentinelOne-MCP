@@ -41,6 +41,12 @@ Agents should read the `sentinelone` skill first. It routes to the `threats`, `h
 `detections` or `hunting` skill. Tool inputs are validated against the API documentation before any request is
 sent.
 
+## Prompts
+
+| Prompt | Arguments | Purpose |
+| --- | --- | --- |
+| `investigate` | `threat_id`, or `threat_name` and `date` (`YYYY-MM-DD`, UTC) | Investigate one threat and recommend a verdict. |
+
 ## Requirements
 
 - Python 3.14 or newer
@@ -152,6 +158,7 @@ src/sentinelone_mcp/
 ├── auth.py              Entra ID provider, enabled by APP_ENV=production
 ├── middleware.py        one-line-per-call logging
 ├── metadata.py          server name, icon and instructions shown to clients
+├── prompts.py           the `investigate` prompt
 ├── api/                 async SentinelOne client (retries, pagination) and typed errors
 ├── core/
 │   ├── filtering.py     validation of filters and paging, shared by every area

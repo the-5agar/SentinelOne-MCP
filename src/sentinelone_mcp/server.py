@@ -25,6 +25,7 @@ from sentinelone_mcp.core.tooling import (
 )
 from sentinelone_mcp.metadata import ICONS, INSTRUCTIONS, SERVER_DESCRIPTION, SERVER_NAME
 from sentinelone_mcp.middleware import ToolCallLoggingMiddleware
+from sentinelone_mcp.prompts import register_prompts
 
 SKILLS_DIR = Path(__file__).parent / "skills"
 LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s %(message)s"
@@ -98,6 +99,7 @@ def create_server(
     register_detection_tools(mcp, client_factory)
     register_org_tools(mcp, client_factory)
     register_hunting_tools(mcp, client_factory)
+    register_prompts(mcp)
     return mcp
 
 
