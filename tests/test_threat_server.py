@@ -21,8 +21,20 @@ EXPECTED_TOOLS = {
     "summarize_threat_events",
     "get_threat_notes",
     "get_quarantined_files",
+    "get_exclusion_options",
+    "list_agents",
+    "count_agents",
+    "get_agent_applications",
+    "list_activities",
+    "list_activity_types",
+    "list_exclusions",
+    "list_blocklist",
+    "list_alerts",
+    "list_iocs",
+    "get_org_overview",
+    "run_power_query",
 }
-EXPECTED_SKILLS = {"sentinelone", "threats"}
+EXPECTED_SKILLS = {"sentinelone", "threats", "hosts", "detections", "hunting"}
 
 
 def _run(client_factory, action):

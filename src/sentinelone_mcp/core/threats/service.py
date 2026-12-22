@@ -8,25 +8,21 @@ Endpoints used (SentinelOne API 2.1):
   GET /threats/{threat_id}/explore/events   events of the threat (paged, or summarized)
   GET /threats/{threat_id}/notes            analyst notes
   GET /threats/{threat_id}/quarantined-files
+  GET /threats/{threat_id}/whitening-options  exclusion types that could be created
 """
 
-from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from collections.abc import Mapping
 from typing import Any
 
 from sentinelone_mcp.api.errors import S1Error
-from sentinelone_mcp.core.threats.cleaning import remove_empty
+from sentinelone_mcp.core.query import JsonDict, Query, page, project
 from sentinelone_mcp.core.threats.events import (
     EventFetch,
     render_report,
     summarize_events,
 )
 from sentinelone_mcp.core.threats.filters import build_filters, build_paging, validate_id
-from sentinelone_mcp.core.threats.normalize import norm_time
 from sentinelone_mcp.core.threats.slim import slim_all
-
-JsonDict = dict[str, Any]
-Cleaner = Callable[[list[JsonDict]], list[JsonDict]]
 
 # Response fields kept per sub-resource (all documented in the API reference).
 TIMELINE_FIELDS = (
@@ -69,46 +65,7 @@ EVENT_FIELDS = (
 )
 NOTE_FIELDS = ("id", "creator", "text", "createdAt", "edited")
 QUARANTINED_FILE_FIELDS = ("fileName", "filePath", "fileSize")
-TIME_FIELDS = ("createdAt", "updatedAt")
-
-
-def _project(fields: tuple[str, ...]) -> Cleaner:
-    """Build a cleaner that keeps only ``fields``, normalizes times, drops empties."""
-
-    def clean(records: list[JsonDict]) -> list[JsonDict]:
-        rows = []
-        for record in records:
-            row = {name: record.get(name) for name in fields}
-            for name in TIME_FIELDS:
-                if row.get(name):
-                    row[name] = norm_time(row[name])
-            rows.append(remove_empty(row))
-        return rows
-
-    return clean
-
-
-def _page(body: Mapping[str, Any], clean: Cleaner) -> JsonDict:
-    pagination = body.get("pagination") or {}
-    items = clean(body.get("data") or [])
-    return {
-        "total": pagination.get("totalItems"),
-        "nextCursor": pagination.get("nextCursor"),
-        "items": items,
-    }
-
-
-@dataclass(frozen=True)
-class Query:
-    """A validated GET request and the function that turns its body into the result.
-
-    Building one does no I/O, which keeps validation, parameters and cleaning
-    apart from the HTTP client in ``async_service``.
-    """
-
-    path: str
-    params: JsonDict
-    parse: Callable[[JsonDict], JsonDict]
+OPTION_FIELDS = ("threatPolicy", "threatType", "whiteningOptions")
 
 
 def list_threats_query(
@@ -121,7 +78,7 @@ def list_threats_query(
     sort_order: str | None,
 ) -> Query:
     params = build_filters(filters) | build_paging(limit, skip, cursor, sort_by, sort_order)
-    return Query("/threats", params, lambda body: _page(body, slim_all))
+    return Query("/threats", params, lambda body: page(body, slim_all))
 
 
 def count_threats_query(filters: Mapping[str, Any] | None) -> Query:
@@ -146,7 +103,7 @@ def get_threat_query(threat_id: str) -> Query:
 
 def _related_query(threat_id: str, suffix: str, fields: tuple[str, ...], params: JsonDict) -> Query:
     path = f"/threats/{validate_id(threat_id, 'threat_id')}/{suffix}"
-    return Query(path, params, lambda body: _page(body, _project(fields)))
+    return Query(path, params, lambda body: page(body, project(fields)))
 
 
 def get_threat_timeline_query(
@@ -195,6 +152,11 @@ def get_quarantined_files_query(threat_id: str, *, limit: int, cursor: str | Non
         QUARANTINED_FILE_FIELDS,
         build_paging(limit, None, cursor),
     )
+
+
+def get_exclusion_options_query(threat_id: str) -> Query:
+    path = f"/threats/{validate_id(threat_id, 'threat_id')}/whitening-options"
+    return Query(path, {}, lambda body: {"items": project(OPTION_FIELDS)(body.get("data") or [])})
 
 
 def events_report(fetched: EventFetch) -> JsonDict:

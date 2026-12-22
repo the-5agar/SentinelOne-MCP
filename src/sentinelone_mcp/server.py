@@ -1,4 +1,4 @@
-"""MCP server: read-only SentinelOne threat tools plus the skills that explain them."""
+"""MCP server: read-only SentinelOne tools plus the skills that explain them."""
 
 import logging
 import os
@@ -13,11 +13,15 @@ from fastmcp.server.lifespan import lifespan
 from fastmcp.skills.provider import SkillsDirectoryProvider
 
 from sentinelone_mcp.auth import build_auth_provider
-from sentinelone_mcp.core.threats.tools import (
+from sentinelone_mcp.core.detections.tools import register_detection_tools
+from sentinelone_mcp.core.hosts.tools import register_host_tools
+from sentinelone_mcp.core.hunting.tools import register_hunting_tools
+from sentinelone_mcp.core.org.tools import register_org_tools
+from sentinelone_mcp.core.threats.tools import register_threat_tools
+from sentinelone_mcp.core.tooling import (
     ClientFactory,
     close_default_client,
     default_client,
-    register_threat_tools,
 )
 from sentinelone_mcp.metadata import ICONS, INSTRUCTIONS, SERVER_DESCRIPTION, SERVER_NAME
 from sentinelone_mcp.middleware import ToolCallLoggingMiddleware
@@ -90,6 +94,10 @@ def create_server(
     )
     mcp.add_middleware(ToolCallLoggingMiddleware())
     register_threat_tools(mcp, client_factory)
+    register_host_tools(mcp, client_factory)
+    register_detection_tools(mcp, client_factory)
+    register_org_tools(mcp, client_factory)
+    register_hunting_tools(mcp, client_factory)
     return mcp
 
 

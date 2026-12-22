@@ -5,6 +5,7 @@ import os
 import random
 from collections.abc import AsyncIterator
 from typing import Any, Self
+from urllib.parse import quote
 
 import httpx
 
@@ -12,6 +13,7 @@ from sentinelone_mcp.api.errors import S1Error, from_response
 
 RETRY_STATUS = frozenset({429, 502, 503, 504})
 RETRY_ERRORS = (httpx.ConnectError, httpx.TimeoutException)
+FORWARD_TAG = "X-Dataset-Query-Forward-Tag"
 
 
 def _client_options(base_url: str | None, api_token: str | None, timeout: float) -> dict[str, Any]:
@@ -74,7 +76,9 @@ class AsyncS1Client:
         max_retries: int = 3,
     ) -> None:
         self.max_retries = max_retries
-        self._http = httpx.AsyncClient(**_client_options(base_url, api_token, timeout))
+        options = _client_options(base_url, api_token, timeout)
+        self._api_token = options["headers"]["Authorization"].removeprefix("ApiToken ")
+        self._http = httpx.AsyncClient(**options)
 
     # ---- lifecycle -------------------------------------------------------
     async def aclose(self) -> None:
@@ -87,17 +91,13 @@ class AsyncS1Client:
         await self.aclose()
 
     # ---- core request ----------------------------------------------------
-    async def request(
-        self,
-        method: str,
-        path: str,
-        params: dict[str, Any] | None = None,
-    ) -> dict[str, Any]:
+    async def _send(self, method: str, url: str | httpx.URL, **kwargs: Any) -> httpx.Response:
+        """Send a request, retrying transient failures; raise a typed error otherwise."""
         attempts = self.max_retries + 1
 
         for attempt in range(1, attempts + 1):
             try:
-                resp = await self._http.request(method, path, params=params)
+                resp = await self._http.request(method, url, **kwargs)
             except RETRY_ERRORS as exc:
                 if attempt < attempts:
                     await asyncio.sleep(_backoff_delay(attempt))
@@ -105,13 +105,51 @@ class AsyncS1Client:
                 raise _network_error(exc) from exc
 
             if resp.is_success:
-                return _success_body(resp)
+                return resp
             await asyncio.sleep(_retry_delay_or_raise(resp, attempt, attempts))
 
         raise S1Error("Retries exhausted")
 
+    async def request(
+        self,
+        method: str,
+        path: str,
+        params: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        return _success_body(await self._send(method, path, params=params))
+
     async def get(self, path: str, **params: Any) -> dict[str, Any]:
         return await self.request("GET", path, params=params)
+
+    # ---- PowerQuery ------------------------------------------------------
+    # The only non-GET requests: they start and discard a search, never change data.
+    async def _query_request(
+        self, method: str, suffix: str = "", forward_tag: str | None = None, **kwargs: Any
+    ) -> httpx.Response:
+        headers = {"Authorization": f"Bearer {self._api_token}"}
+        if forward_tag:
+            headers[FORWARD_TAG] = forward_tag  # routes to the node that holds the query
+        url = self._http.base_url.join(f"/sdl/v2/api/queries{suffix}")
+        return await self._send(method, url, headers=headers, **kwargs)
+
+    async def launch_query(self, body: dict[str, Any]) -> tuple[dict[str, Any], str | None]:
+        """Start a query; return its first result and the routing tag."""
+        resp = await self._query_request("POST", json=body)
+        return _success_body(resp), resp.headers.get(FORWARD_TAG)
+
+    async def poll_query(
+        self, query_id: str, forward_tag: str | None, last_step_seen: int
+    ) -> dict[str, Any]:
+        resp = await self._query_request(
+            "GET",
+            f"/{quote(query_id, safe='')}",
+            forward_tag,
+            params={"lastStepSeen": last_step_seen},
+        )
+        return _success_body(resp)
+
+    async def delete_query(self, query_id: str, forward_tag: str | None) -> None:
+        await self._query_request("DELETE", f"/{quote(query_id, safe='')}", forward_tag)
 
     # ---- pagination ------------------------------------------------------
     async def paginate(

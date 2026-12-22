@@ -1,65 +1,39 @@
 """FastMCP tools exposing the read-only Threats API."""
 
-from collections.abc import Callable, Generator
-from contextlib import contextmanager
-from functools import cache
 from typing import Annotated, Any
 
 from fastmcp import FastMCP
 from fastmcp.dependencies import CurrentContext
-from fastmcp.exceptions import ToolError
 from fastmcp.server.context import Context
 from pydantic import Field
 
-from sentinelone_mcp.api.errors import S1Error
-from sentinelone_mcp.api.transport import AsyncS1Client
 from sentinelone_mcp.core.threats import async_service
 from sentinelone_mcp.core.threats.events import MAX_EVENTS
-from sentinelone_mcp.core.threats.filters import FilterError
+from sentinelone_mcp.core.tooling import (
+    MAX_PAGE_SIZE,
+    READ_ONLY,
+    ClientFactory,
+    Cursor,
+    Limit,
+    close_default_client,
+    default_client,
+    tool_errors,
+)
 
-ClientFactory = Callable[[], AsyncS1Client]
-
-READ_ONLY = {"readOnlyHint": True, "idempotentHint": True, "openWorldHint": True}
 BROAD_RESULT_TOTAL = 1000  # above this a listing is too broad to be useful
-MAX_PAGE_SIZE = 100  # per call; the API allows 1000, which would flood the model's context
 
 Filters = Annotated[
     dict[str, Any] | None,
     Field(description="Documented Threats API filters, e.g. {'confidenceLevels': 'malicious'}."),
 ]
 ThreatId = Annotated[str, Field(description="Numeric threat ID (the 'id' of a listed threat).")]
-Limit = Annotated[
-    int,
-    Field(ge=1, le=MAX_PAGE_SIZE, description=f"Items per page, 1-{MAX_PAGE_SIZE}. Keep it small."),
+__all__ = [
+    "MAX_PAGE_SIZE",
+    "ClientFactory",
+    "close_default_client",
+    "default_client",
+    "register_threat_tools",
 ]
-Cursor = Annotated[str | None, Field(description="'nextCursor' from the previous response.")]
-
-
-@cache
-def default_client() -> AsyncS1Client:
-    """Create the API client once; credentials come from S1_BASE_URL / S1_API_TOKEN."""
-    return AsyncS1Client()
-
-
-async def close_default_client() -> None:
-    """Close the shared client if one was created; safe to call when none exists."""
-    if default_client.cache_info().currsize:
-        client = default_client()
-        default_client.cache_clear()
-        await client.aclose()
-
-
-@contextmanager
-def _tool_errors() -> Generator[None]:
-    """Turn expected failures into ToolErrors that are safe to show the model."""
-    try:
-        yield
-    except FilterError as exc:
-        raise ToolError(f"Invalid input: {exc}") from exc
-    except S1Error as exc:
-        raise ToolError(f"SentinelOne API error: {exc}") from exc
-    except ValueError as exc:  # AsyncS1Client raises this when credentials are missing
-        raise ToolError(str(exc)) from exc
 
 
 async def _warn_if_broad(ctx: Context, result: dict[str, Any]) -> None:
@@ -93,7 +67,7 @@ def register_threat_tools(mcp: FastMCP, client_factory: ClientFactory = default_
 
         Returns {total, nextCursor, items}. Pass nextCursor back as cursor for the next page.
         """
-        with _tool_errors():
+        with tool_errors():
             result = await async_service.list_threats(
                 client_factory(),
                 filters,
@@ -109,13 +83,13 @@ def register_threat_tools(mcp: FastMCP, client_factory: ClientFactory = default_
     @mcp.tool(annotations=READ_ONLY)
     async def count_threats(filters: Filters = None) -> dict[str, Any]:
         """Count threats matching the filters without returning them. Returns {total}."""
-        with _tool_errors():
+        with tool_errors():
             return await async_service.count_threats(client_factory(), filters)
 
     @mcp.tool(annotations=READ_ONLY)
     async def get_threat(threat_id: ThreatId) -> dict[str, Any]:
         """Get one threat as a compact record (file, process, host, status, mitigation)."""
-        with _tool_errors():
+        with tool_errors():
             return await async_service.get_threat(client_factory(), threat_id)
 
     @mcp.tool(annotations=READ_ONLY)
@@ -130,7 +104,7 @@ def register_threat_tools(mcp: FastMCP, client_factory: ClientFactory = default_
         sort_order: Annotated[str | None, Field(description="Sort direction, e.g. 'asc'.")] = None,
     ) -> dict[str, Any]:
         """Get the activity timeline of a threat."""
-        with _tool_errors():
+        with tool_errors():
             return await async_service.get_threat_timeline(
                 client_factory(),
                 threat_id,
@@ -150,7 +124,7 @@ def register_threat_tools(mcp: FastMCP, client_factory: ClientFactory = default_
         cursor: Cursor = None,
     ) -> dict[str, Any]:
         """Get the process, network, file and registry events recorded for a threat."""
-        with _tool_errors():
+        with tool_errors():
             return await async_service.get_threat_events(
                 client_factory(),
                 threat_id,
@@ -175,7 +149,7 @@ def register_threat_tools(mcp: FastMCP, client_factory: ClientFactory = default_
         get_threat_events when you want the overall picture.
         """
         await ctx.info(f"Fetching up to {max_events} events; large threats take a while.")
-        with _tool_errors():
+        with tool_errors():
             result = await async_service.summarize_threat_events(
                 client_factory(), threat_id, max_events=max_events
             )
@@ -187,7 +161,7 @@ def register_threat_tools(mcp: FastMCP, client_factory: ClientFactory = default_
         threat_id: ThreatId, limit: Limit = 25, cursor: Cursor = None
     ) -> dict[str, Any]:
         """Get the analyst notes attached to a threat."""
-        with _tool_errors():
+        with tool_errors():
             return await async_service.get_threat_notes(
                 client_factory(), threat_id, limit=limit, cursor=cursor
             )
@@ -197,7 +171,13 @@ def register_threat_tools(mcp: FastMCP, client_factory: ClientFactory = default_
         threat_id: ThreatId, limit: Limit = 25, cursor: Cursor = None
     ) -> dict[str, Any]:
         """Get the files quarantined for a threat."""
-        with _tool_errors():
+        with tool_errors():
             return await async_service.get_quarantined_files(
                 client_factory(), threat_id, limit=limit, cursor=cursor
             )
+
+    @mcp.tool(annotations=READ_ONLY)
+    async def get_exclusion_options(threat_id: ThreatId) -> dict[str, Any]:
+        """Get the exclusion types that could be created from a threat (nothing is created)."""
+        with tool_errors():
+            return await async_service.get_exclusion_options(client_factory(), threat_id)

@@ -1,11 +1,12 @@
 # SentinelOne MCP
 
 A read-only [Model Context Protocol](https://modelcontextprotocol.io) server that lets AI agents
-triage SentinelOne threats. Built with [FastMCP](https://gofastmcp.com) on top of the
+triage SentinelOne threats, check the affected hosts, and look up
+exclusions, blocklist entries, rule alerts and threat intelligence. Built with [FastMCP](https://gofastmcp.com) on top of the
 SentinelOne Management API 2.1.
 
-- **Read-only.** Only `GET` requests are sent. The server cannot mitigate, change a verdict or add
-  an exclusion.
+- **Read-only.** The server cannot mitigate, change a verdict or add an exclusion. It sends `GET`
+  requests, except for PowerQuery hunting, which has to `POST` a search and `DELETE` it afterwards.
 - **Built for LLM context limits.** Threat records are slimmed to the fields that matter, listings
   are capped at 100 items per page, and a threat's events can be summarized into a short report
   instead of paged through.
@@ -25,9 +26,19 @@ SentinelOne Management API 2.1.
 | `summarize_threat_events` | Text report of all events: process tree, indicators, network, files. |
 | `get_threat_notes` | Analyst notes on a threat. |
 | `get_quarantined_files` | Files quarantined for a threat. |
+| `get_exclusion_options` | Exclusion types that could be created from a threat. |
+| `count_agents` / `list_agents` | Hosts: state, OS, IPs, last user, infection. |
+| `get_agent_applications` | Applications installed on one host. |
+| `list_activities` / `list_activity_types` | Activity log and its type codes. |
+| `list_exclusions` | Exclusions. |
+| `list_blocklist` | Blocklisted hashes. |
+| `list_alerts` | Custom detection (STAR) rule alerts. |
+| `list_iocs` | Threat intelligence indicators. |
+| `get_org_overview` | Sites and their groups, with IDs. |
+| `run_power_query` | PowerQuery hunt over endpoint telemetry. |
 
-Agents should read the `sentinelone` skill first. It routes to the `threats` skill and its
-reference files. Tool inputs are validated against the API documentation before any request is
+Agents should read the `sentinelone` skill first. It routes to the `threats`, `hosts`,
+`detections` or `hunting` skill. Tool inputs are validated against the API documentation before any request is
 sent.
 
 ## Requirements
@@ -142,15 +153,23 @@ src/sentinelone_mcp/
 ├── middleware.py        one-line-per-call logging
 ├── metadata.py          server name, icon and instructions shown to clients
 ├── api/                 async SentinelOne client (retries, pagination) and typed errors
+├── core/
+│   ├── filtering.py     validation of filters and paging, shared by every area
+│   ├── query.py         a validated request and the shaping of its response
+│   ├── tooling.py       API client, argument types and error mapping for tools
+│   ├── hosts/           agents, applications and activities
+│   ├── hunting/         PowerQuery searches
+│   ├── org/             sites and groups overview
+│   └── detections/      exclusions, blocklist, rule alerts and IOCs
 ├── core/threats/
-│   ├── filters.py       validation of filters and paging against the API docs
+│   ├── filters.py       the Threats API filters
 │   ├── slim.py          raw threat record -> compact record
 │   ├── service.py       builds validated requests and shapes responses (no I/O)
 │   ├── async_service.py sends those requests and returns cleaned results
 │   ├── events/          fetch, summarize and render the events of a threat
 │   ├── tools.py         FastMCP tool definitions
 │   └── pipeline.py      `clean-threats` implementation
-└── skills/              skills served to agents (`sentinelone` routes to `threats`)
+└── skills/              skills served to agents (`sentinelone` routes to the others)
 examples/                call_endpoint.py (any GET endpoint), filter_threats.py (in-process client)
 docs/                    SentinelOne API 2.1 reference (PDF)
 tests/                   pytest suite

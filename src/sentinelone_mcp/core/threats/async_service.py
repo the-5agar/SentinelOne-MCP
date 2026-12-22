@@ -4,9 +4,9 @@ from collections.abc import Mapping
 from typing import Any
 
 from sentinelone_mcp.api.transport import AsyncS1Client
+from sentinelone_mcp.core.query import JsonDict, Query
 from sentinelone_mcp.core.threats import service
 from sentinelone_mcp.core.threats.events import MAX_EVENTS, fetch_events_async
-from sentinelone_mcp.core.threats.service import JsonDict, Query
 
 
 async def _run(client: AsyncS1Client, query: Query) -> JsonDict:
@@ -104,3 +104,8 @@ async def summarize_threat_events(
 ) -> JsonDict:
     """Fetch the events of a threat and return a compact text report."""
     return service.events_report(await fetch_events_async(client, threat_id, max_events))
+
+
+async def get_exclusion_options(client: AsyncS1Client, threat_id: str) -> JsonDict:
+    """Return the exclusion types that could be created from a threat."""
+    return await _run(client, service.get_exclusion_options_query(threat_id))

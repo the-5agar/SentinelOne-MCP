@@ -16,7 +16,7 @@ from sentinelone_mcp.metadata import INSTRUCTIONS
 from sentinelone_mcp.server import SKILLS_DIR, create_server
 
 INSTRUCTIONS_BUDGET = 1_300  # sent on every connection
-TOOLS_BUDGET = 6_000  # all tool names, descriptions and schemas, sent on every connection
+TOOLS_BUDGET = 13_000  # all tool names, descriptions and schemas, sent on every connection
 SKILL_BUDGET = 3_200  # a SKILL.md is read whole
 REFERENCE_BUDGET = 3_200  # a reference is read whole, one per task
 SKILL_PATH_BUDGET = 8_000  # entry skill + threats skill + the largest everyday reference
@@ -79,6 +79,15 @@ def test_page_size_is_capped_on_every_paged_tool():
         "get_threat_events",
         "get_threat_notes",
         "get_quarantined_files",
+        "list_agents",
+        "get_agent_applications",
+        "list_activities",
+        "list_activity_types",
+        "list_exclusions",
+        "list_blocklist",
+        "list_alerts",
+        "list_iocs",
+        "run_power_query",
     }
     for tool in paged:
         assert tool.input_schema["properties"]["limit"]["maximum"] == MAX_PAGE_SIZE
